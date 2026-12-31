@@ -1,0 +1,4 @@
+*.sql
+setup.sql
+.DS_Store
+Thumbs.db

@@ -1,0 +1,2990 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060814" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Keep a light on — a sky of this year’s good things</title>
+  <meta name="description" content="Leave one small good thing from your year as a star in a quiet night sky." />
+  <meta property="og:title" content="Keep a light on ✨" />
+  <meta property="og:description" content="I built a quiet night sky for this year’s good things. Leave your star." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-top: #050712;
+      --bg-bottom: #0d132b;
+      --accent: #f4d38a;
+      --accent-soft: rgba(244, 211, 138, 0.16);
+      --accent-border: rgba(244, 211, 138, 0.34);
+      --text: #f5f2eb;
+      --text-muted: rgba(245, 242, 235, 0.66);
+      --text-faint: rgba(245, 242, 235, 0.42);
+      --glass: rgba(14, 18, 38, 0.56);
+      --glass-strong: rgba(12, 16, 35, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --gold: #f6ca6b;
+      --blue: #8bc6fc;
+      --violet: #b896ff;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body[data-mood="great"] {
+      --accent: #f6ca6b;
+      --accent-soft: rgba(246, 202, 107, 0.18);
+      --accent-border: rgba(246, 202, 107, 0.42);
+    }
+
+    body[data-mood="okay"] {
+      --accent: #8bc6fc;
+      --accent-soft: rgba(139, 198, 252, 0.18);
+      --accent-border: rgba(139, 198, 252, 0.42);
+    }
+
+    body[data-mood="rough"] {
+      --accent: #b896ff;
+      --accent-soft: rgba(184, 150, 255, 0.18);
+      --accent-border: rgba(184, 150, 255, 0.42);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      background: #050712;
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      user-select: none;
+    }
+
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      touch-action: none;
+    }
+
+    /* Subtle film grain vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 42%, transparent 35%, rgba(3, 4, 12, 0.56) 100%);
+    }
+
+    /* Floating top utility bar */
+    .topbar {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, opacity 0.25s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .pill-btn.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .sky-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .sky-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: breathe 2.8s ease-in-out infinite;
+    }
+
+    .demo-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      background: rgba(246, 202, 107, 0.14);
+      border: 1px solid rgba(246, 202, 107, 0.3);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    /* Main stage for views 1-5 */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: calc(70px + var(--safe-top)) 20px calc(28px + var(--safe-bottom));
+      overflow-y: auto;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .stage.hidden {
+      opacity: 0;
+      pointer-events: none !important;
+    }
+
+    .card-shell {
+      width: 100%;
+      max-width: 430px;
+      margin: auto auto 10px;
+      padding-top: 145px;
+      /* Leaves room for the glowing star above! */
+      pointer-events: auto;
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .overline {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.88;
+      margin-bottom: 12px;
+      transition: color 0.5s ease;
+    }
+
+    h1,
+    h2 {
+      font-family: var(--serif);
+      font-weight: 500;
+      margin: 0 0 12px;
+      line-height: 1.16;
+      letter-spacing: -0.01em;
+    }
+
+    h1 {
+      font-size: clamp(34px, 8.2vw, 44px);
+    }
+
+    h2 {
+      font-size: clamp(29px, 7vw, 37px);
+    }
+
+    .italic-em {
+      font-style: italic;
+      color: var(--accent);
+      transition: color 0.5s ease;
+    }
+
+    .sub {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--text-muted);
+      margin: 0 0 26px;
+      max-width: 350px;
+    }
+
+    /* Friend invite card on arrival */
+    .invite-quote-box {
+      width: 100%;
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: var(--glass);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      margin-bottom: 24px;
+      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.36);
+    }
+
+    .invite-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 24px;
+      line-height: 1.32;
+      color: var(--text);
+      margin: 0 0 10px;
+      word-break: break-word;
+    }
+
+    .invite-meta {
+      font-size: 12.5px;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+
+    /* Inputs */
+    .glass-input-wrap {
+      width: 100%;
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .text-input,
+    .area-input {
+      width: 100%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 17px;
+      text-align: center;
+      border-radius: 18px;
+      padding: 16px 18px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      user-select: text;
+    }
+
+    .area-input {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 22px;
+      line-height: 1.35;
+      min-height: 94px;
+      resize: none;
+      padding: 18px 18px 30px;
+    }
+
+    .text-input::placeholder,
+    .area-input::placeholder {
+      color: var(--text-faint);
+      font-style: normal;
+      font-family: var(--sans);
+      font-size: 14.5px;
+    }
+
+    .text-input:focus,
+    .area-input:focus {
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      background: rgba(16, 20, 44, 0.72);
+    }
+
+    .char-count {
+      position: absolute;
+      right: 14px;
+      bottom: 10px;
+      font-size: 11.5px;
+      color: var(--text-faint);
+      pointer-events: none;
+    }
+
+    .char-count.near {
+      color: var(--accent);
+    }
+
+    .privacy-hint {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-faint);
+      margin: 4px 0 22px;
+      max-width: 320px;
+    }
+
+    /* Mood choices */
+    .mood-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .mood-card {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 18px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mood-card:active {
+      transform: scale(0.985);
+    }
+
+    .mood-orb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .mood-card[data-choice="great"] .mood-orb {
+      background: var(--gold);
+      box-shadow: 0 0 16px rgba(246, 202, 107, 0.8);
+    }
+
+    .mood-card[data-choice="okay"] .mood-orb {
+      background: var(--blue);
+      box-shadow: 0 0 16px rgba(139, 198, 252, 0.8);
+    }
+
+    .mood-card[data-choice="rough"] .mood-orb {
+      background: var(--violet);
+      box-shadow: 0 0 16px rgba(184, 150, 255, 0.8);
+    }
+
+    .mood-card.selected[data-choice="great"] {
+      border-color: rgba(246, 202, 107, 0.65);
+      background: rgba(246, 202, 107, 0.14);
+      box-shadow: 0 8px 28px rgba(246, 202, 107, 0.14);
+    }
+
+    .mood-card.selected[data-choice="okay"] {
+      border-color: rgba(139, 198, 252, 0.65);
+      background: rgba(139, 198, 252, 0.14);
+      box-shadow: 0 8px 28px rgba(139, 198, 252, 0.14);
+    }
+
+    .mood-card.selected[data-choice="rough"] {
+      border-color: rgba(184, 150, 255, 0.65);
+      background: rgba(184, 150, 255, 0.14);
+      box-shadow: 0 8px 28px rgba(184, 150, 255, 0.14);
+    }
+
+    .mood-title {
+      font-weight: 600;
+      font-size: 15.5px;
+      margin-bottom: 2px;
+    }
+
+    .mood-desc {
+      font-size: 12.8px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(135deg, var(--accent), #fff2cf);
+      color: #090b17;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 15px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px var(--accent-soft);
+      transition: transform 0.2s ease, opacity 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    body[data-mood="okay"] .btn-primary {
+      background: linear-gradient(135deg, #8bc6fc, #d8eeff);
+    }
+
+    body[data-mood="rough"] .btn-primary {
+      background: linear-gradient(135deg, #b896ff, #e7dcff);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.42;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 13px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary.highlight {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-ghost {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      padding: 10px 14px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+    }
+
+    /* Preview Star Card */
+    .preview-box {
+      width: 100%;
+      padding: 22px 20px 20px;
+      border-radius: 24px;
+      background: var(--glass);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      margin-bottom: 18px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+    }
+
+    .coord-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.85;
+      margin-bottom: 10px;
+    }
+
+    .preview-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 26px;
+      line-height: 1.28;
+      margin: 0 0 12px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .preview-sign {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Sky UI (View 6) */
+    .sky-hud {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.55s ease;
+    }
+
+    .sky-hud.active {
+      opacity: 1;
+    }
+
+    .sky-hint {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--text-faint);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .sky-bottom {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(16px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .sky-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: auto;
+      max-width: 460px;
+    }
+
+    .maker-foot {
+      pointer-events: auto;
+      font-size: 11.5px;
+      color: var(--text-faint);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px 10px;
+      font-family: var(--sans);
+    }
+
+    .maker-foot span {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      color: var(--text-muted);
+    }
+
+    /* Selected star whisper drawer */
+    .whisper-sheet {
+      position: fixed;
+      left: 50%;
+      bottom: calc(86px + var(--safe-bottom));
+      transform: translate(-50%, 24px);
+      width: calc(100% - 32px);
+      max-width: 410px;
+      padding: 20px 20px 18px;
+      border-radius: 24px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+      text-align: center;
+    }
+
+    .whisper-sheet.open {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .whisper-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .whisper-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .whisper-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .whisper-close {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .whisper-quote {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 25px;
+      line-height: 1.28;
+      margin: 4px 0 10px;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .whisper-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .whisper-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .spark-btn {
+      appearance: none;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.25s ease;
+    }
+
+    .spark-btn:active {
+      transform: scale(0.95);
+    }
+
+    .midnight-pill {
+      font-size: 11.5px;
+      color: var(--text-faint);
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(14, 18, 38, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    h1,
+    h2 {
+      text-shadow: 0 4px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Modals (Star Card & Privacy/Removal) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 6, 16, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(18px + var(--safe-top)) 18px calc(18px + var(--safe-bottom));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 390px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: rgba(14, 18, 38, 0.92);
+      border: 1px solid var(--glass-border);
+      border-radius: 26px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .card-img-frame {
+      width: 100%;
+      max-height: 58dvh;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #060814;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #card-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+
+    .webview-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 60;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(18, 23, 48, 0.92);
+      border: 1px solid var(--accent-border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: calc(100% - 36px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes breathe {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.75;
+      }
+
+      50% {
+        transform: scale(1.35);
+        opacity: 1;
+      }
+    }
+
+    @media (max-height: 670px) {
+      .card-shell {
+        padding-top: 108px;
+      }
+
+      h1 {
+        font-size: 31px;
+      }
+
+      h2 {
+        font-size: 27px;
+      }
+
+      .sub {
+        margin-bottom: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body data-mood="neutral">
+  <canvas id="sky-canvas" aria-label="Interactive night sky"></canvas>
+  <div class="vignette"></div>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="sky-badge" id="sky-counter-pill" style="display: none;">
+        <span class="sky-dot"></span>
+        <span id="sky-counter-text">0 lights tonight</span>
+        <span class="demo-tag" id="demo-badge" style="display: none;">preview</span>
+      </div>
+      <div class="midnight-pill" id="midnight-label" style="display: none;"></div>
+    </div>
+    <div class="topbar-right">
+      <button class="pill-btn" id="top-back-btn" style="display: none;" type="button">← My star</button>
+      <button class="pill-btn icon-btn" id="sound-toggle" type="button" aria-label="Toggle night sky chimes"
+        title="Toggle sky chimes">♪</button>
+    </div>
+  </header>
+
+  <!-- Step-by-step Journey Stage (Steps 1–5) -->
+  <main class="stage" id="stage">
+    <div class="card-shell">
+
+      <!-- 1. ARRIVE (Standard or Friend Invite) -->
+      <section class="view active" id="view-arrive">
+        <div class="overline" id="arrive-overline">MIDNIGHT CONFESSION · KEEP A LIGHT ON</div>
+        <h1 id="arrive-title">The whole sky went quiet, so I kept a <span class="italic-em">star</span> lit for you.
+        </h1>
+        <p class="sub" id="arrive-sub">
+          Tell me how this year felt on your skin—and give me one good thing to hang beside the moon before midnight.
+        </p>
+
+        <div class="invite-quote-box" id="invite-box" style="display: none;">
+          <p class="invite-quote" id="invite-quote"></p>
+          <div class="invite-meta" id="invite-meta"></div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="btn-start" type="button">Steal a star for tonight</button>
+          <button class="btn-ghost" id="btn-peek-sky" type="button">Wander the sky first →</button>
+        </div>
+      </section>
+
+      <!-- 2. NAME -->
+      <section class="view" id="view-name">
+        <div class="overline">FIRST, A SECRET</div>
+        <h2>What name makes the night <span class="italic-em">softer?</span></h2>
+        <p class="sub">Your first name, a nickname, or the one only certain people call you.</p>
+
+        <div class="glass-input-wrap">
+          <input class="text-input" id="input-name" type="text" maxlength="24" autocomplete="nickname"
+            placeholder="The name you’d sign on a late-night note" enterkeyhint="next" />
+        </div>
+        <p class="privacy-hint">Stars you publish can be read by anyone stargazing tonight—keep it sweet and skip
+          private details.</p>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="btn-name-next" type="button" disabled>Keep going →</button>
+          <button class="btn-ghost" id="btn-name-back" type="button">← Back</button>
+        </div>
+      </section>
+
+      <!-- 3. MOOD -->
+      <section class="view" id="view-mood">
+        <div class="overline">BE HONEST WITH THE SKY</div>
+        <h2 id="mood-greeting">How did this year treat you?</h2>
+        <p class="sub">Tap the star closest to your heartbeat tonight—watch the sky answer back.</p>
+
+        <div class="mood-list" role="radiogroup" aria-label="How was your year">
+          <button class="mood-card" type="button" data-choice="great">
+            <span class="mood-orb"></span>
+            <div>
+              <div class="mood-title">Golden &amp; reckless</div>
+              <div class="mood-desc">Bright, breathless, full of moments worth framing</div>
+            </div>
+          </button>
+
+          <button class="mood-card" type="button" data-choice="okay">
+            <span class="mood-orb"></span>
+            <div>
+              <div class="mood-title">Moonlit &amp; gentle</div>
+              <div class="mood-desc">Quiet, steady, surviving the ordinary with grace</div>
+            </div>
+          </button>
+
+          <button class="mood-card" type="button" data-choice="rough">
+            <span class="mood-orb"></span>
+            <div>
+              <div class="mood-title">Velvet &amp; heavy</div>
+              <div class="mood-desc">Hard-won, bruised, and somehow still standing</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="btn-mood-next" type="button" disabled>Hold this mood →</button>
+          <button class="btn-ghost" id="btn-mood-back" type="button">← Back</button>
+        </div>
+      </section>
+
+      <!-- 4. GOOD THING -->
+      <section class="view" id="view-reason">
+        <div class="overline" id="reason-overline">ONE GOOD THING TO KEEP</div>
+        <h2 id="reason-title">What made your heart race?</h2>
+        <p class="sub" id="reason-sub">One honest line, up to 60 characters.</p>
+
+        <div class="glass-input-wrap">
+          <textarea class="area-input" id="input-reason" maxlength="60" rows="2" placeholder="One small good thing..."
+            enterkeyhint="done"></textarea>
+          <span class="char-count" id="char-count">0 / 60</span>
+        </div>
+        <p class="privacy-hint" id="reason-hint">Short whispers read brightest on a star card.</p>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="btn-reason-next" type="button" disabled>Watch it turn into a star ✨</button>
+          <button class="btn-secondary" id="btn-rough-skip" type="button" style="display: none;">
+            Leave it unspoken — still keep my star
+          </button>
+          <button class="btn-ghost" id="btn-reason-back" type="button">← Back</button>
+        </div>
+      </section>
+
+      <!-- 5. YOUR STAR + CHOOSE -->
+      <section class="view" id="view-preview">
+        <div class="overline" id="preview-overline">WRITTEN IN STARLIGHT</div>
+
+        <div class="preview-box">
+          <div class="coord-tag" id="preview-coord">LIGHT № 001</div>
+          <p class="preview-quote" id="preview-quote">“...”</p>
+          <div class="preview-sign" id="preview-sign">— You</div>
+        </div>
+
+        <div class="btn-stack">
+          <button class="btn-primary" id="btn-publish" type="button">Hang it in the sky ✨</button>
+          <button class="btn-secondary" id="btn-explore-only" type="button">Walk through the sky first</button>
+          <div class="btn-row">
+            <button class="btn-secondary" id="btn-pass-preview" type="button">Send to someone</button>
+            <button class="btn-secondary" id="btn-card-preview" type="button">Story card</button>
+          </div>
+          <button class="btn-ghost" id="btn-edit-words" type="button">← Rewrite my line</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 6. PUBLIC SKY HUD -->
+  <div class="sky-hud" id="sky-hud">
+    <div class="sky-hint" id="sky-hint">Tap any star to read · Drag gently to drift</div>
+
+    <div class="sky-bottom">
+      <div class="sky-controls">
+        <button class="pill-btn" id="btn-drift" type="button">✦ Visit a random light</button>
+        <button class="pill-btn active" id="btn-sky-action" type="button">Pass my light</button>
+        <button class="pill-btn" id="btn-sky-card" type="button" style="display: none;">Star card</button>
+      </div>
+      <button class="maker-foot" id="btn-maker-info" type="button">
+        kept lit by <span id="maker-handle-label">@yourhandle</span> · privacy &amp; removal
+      </button>
+    </div>
+  </div>
+
+  <!-- Selected Star Whisper Sheet -->
+  <aside class="whisper-sheet" id="whisper-sheet" aria-live="polite">
+    <div class="whisper-top">
+      <div class="whisper-pill">
+        <span class="whisper-dot" id="whisper-dot"></span>
+        <span id="whisper-mood-label">Great · Gold</span>
+      </div>
+      <button class="whisper-close" id="whisper-close" type="button" aria-label="Close">×</button>
+    </div>
+    <p class="whisper-quote" id="whisper-quote"></p>
+    <div class="whisper-meta" id="whisper-meta"></div>
+    <div class="whisper-actions">
+      <button class="spark-btn" id="btn-send-spark" type="button">✦ Send a spark to this star</button>
+    </div>
+  </aside>
+
+  <!-- Star Card Modal (WebView friendly <img> preview) -->
+  <div class="modal-backdrop" id="modal-card" role="dialog" aria-modal="true" aria-label="Your star card">
+    <div class="modal-panel">
+      <div class="coord-tag" style="margin-bottom: 12px;">STORY CARD · READY TO SHARE</div>
+      <div class="card-img-frame">
+        <img id="card-preview-img" alt="Your Keep a light on star card" />
+      </div>
+      <p class="webview-tip">
+        Opening inside Instagram or Snapchat? <strong>Press and hold the image</strong> to save straight to Photos.
+      </p>
+      <div class="btn-stack">
+        <button class="btn-primary" id="btn-card-share" type="button">Share or Save Card</button>
+        <button class="btn-secondary" id="btn-card-download" type="button">Download PNG</button>
+        <button class="btn-ghost" id="btn-card-close" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy & Removal Modal -->
+  <div class="modal-backdrop" id="modal-privacy" role="dialog" aria-modal="true" aria-label="Privacy and removal">
+    <div class="modal-panel">
+      <div class="coord-tag" style="margin-bottom: 10px;">PRIVACY &amp; CARE</div>
+      <h2 style="font-size: 28px; margin-bottom: 10px;">A gentle public sky</h2>
+      <p class="sub" style="margin: 0 auto 18px;">
+        Stars you publish are visible to anyone visiting tonight. Visitors can’t edit or delete stars from the page, and
+        passed links hold the sender’s name and line inside the URL itself.
+      </p>
+      <p class="sub" id="removal-copy" style="margin: 0 auto 20px; font-size: 13.5px;">
+        Need a star taken down or spotted something unkind? Message the maker directly and it will be hidden right away.
+      </p>
+      <div class="btn-stack">
+        <a class="btn-primary" id="btn-contact-maker" href="#" target="_blank" rel="noopener noreferrer"
+          style="text-decoration: none; display: block;">
+          Message @yourhandle
+        </a>
+        <button class="btn-ghost" id="btn-privacy-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =========================================================================
+       CONFIGURATION — Fill in your Supabase URL, anon key, and Instagram handle
+       ========================================================================= */
+    const CONFIG = {
+      SUPABASE_URL: 'https://uydruwoxqznbvvfitotl.supabase.co',          // e.g. 'https://xyzcompany.supabase.co'
+      SUPABASE_ANON_KEY: 'sb_publishable_3rSJhg9cWCQLewlmFsNMfQ_90qG02fG',// public anon key from Supabase Settings -> API
+      MAKER_NAME: 'Abhay',                    // your name
+      MAKER_HANDLE: '@chdry128',                // shown on Star Cards & removal footer
+      MAKER_CONTACT_URL: 'https://instagram.com/itsmeavay' // link to your Instagram / DM profile
+    };
+
+    const IS_CONFIGURED =
+      CONFIG.SUPABASE_URL.startsWith('https://') &&
+      !CONFIG.SUPABASE_URL.includes('YOUR_SUPABASE') &&
+      CONFIG.SUPABASE_ANON_KEY.length > 20 &&
+      !CONFIG.SUPABASE_ANON_KEY.includes('YOUR_SUPABASE');
+
+    /* =========================================================================
+       MOOD DEFINITIONS & POETIC COPY
+       ========================================================================= */
+    const MOODS = {
+      neutral: {
+        label: 'Midnight',
+        color: '#f4d38a',
+        rgb: [244, 211, 138],
+        bgTop: [5, 7, 18],
+        bgBottom: [15, 20, 46],
+        driftX: 0.04,
+        driftY: -0.05,
+        twinkle: 0.9,
+        notes: [440.0, 493.88, 587.33, 659.25, 783.99, 880.0],
+        chord: [220.0, 329.63]
+      },
+      great: {
+        label: 'Great · Gold',
+        cardNote: 'golden & bright tonight',
+        color: '#f6ca6b',
+        rgb: [246, 202, 107],
+        bgTop: [14, 8, 24],
+        bgBottom: [42, 24, 48],
+        driftX: 0.03,
+        driftY: -0.22,
+        twinkle: 1.35,
+        notes: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],
+        chord: [261.63, 392.0]
+      },
+      okay: {
+        label: 'Okay · Moonlit Blue',
+        cardNote: 'moonlit & steady',
+        color: '#8bc6fc',
+        rgb: [139, 198, 252],
+        bgTop: [5, 10, 24],
+        bgBottom: [14, 32, 60],
+        driftX: 0.14,
+        driftY: -0.03,
+        twinkle: 0.85,
+        notes: [440.0, 493.88, 587.33, 659.25, 783.99, 880.0],
+        chord: [220.0, 293.66]
+      },
+      rough: {
+        label: 'Rough · Dusk Violet',
+        cardNote: 'velvet night · still standing',
+        color: '#b896ff',
+        rgb: [184, 150, 255],
+        bgTop: [10, 6, 21],
+        bgBottom: [28, 16, 48],
+        driftX: 0.01,
+        driftY: -0.01,
+        twinkle: 0.45,
+        notes: [329.63, 392.0, 440.0, 493.88, 587.33, 659.25],
+        chord: [164.81, 246.94]
+      }
+    };
+
+    const UNSPOKEN_TEXT = 'still here · kept a light on';
+
+    const DEMO_SEED_STARS = [
+      { id: 'seed-1', name: 'Aarav', mood: 'great', reason: 'Watched the sunrise from Pokhara with old friends', created_at: new Date(Date.now() - 1000 * 60 * 14).toISOString() },
+      { id: 'seed-2', name: 'Sana', mood: 'okay', reason: 'Shared earphones on a quiet late-night walk in the cold', created_at: new Date(Date.now() - 1000 * 60 * 38).toISOString() },
+      { id: 'seed-3', name: 'Kiran', mood: 'rough', reason: null, created_at: new Date(Date.now() - 1000 * 60 * 65).toISOString() },
+      { id: 'seed-4', name: 'Mira', mood: 'great', reason: 'Finally sent the message I stared at for three months', created_at: new Date(Date.now() - 1000 * 60 * 110).toISOString() },
+      { id: 'seed-5', name: 'Dev', mood: 'rough', reason: 'One voice at 2 a.m. that made the whole week lighter', created_at: new Date(Date.now() - 1000 * 60 * 170).toISOString() },
+      { id: 'seed-6', name: 'Noor', mood: 'okay', reason: 'Rain against the window and tea that tasted like home', created_at: new Date(Date.now() - 1000 * 60 * 240).toISOString() },
+      { id: 'seed-7', name: 'Riya', mood: 'great', reason: 'Laughing in the backseat until nobody could breathe', created_at: new Date(Date.now() - 1000 * 60 * 320).toISOString() },
+      { id: 'seed-8', name: 'Tenzin', mood: 'okay', reason: 'Kept my heart open even when the year felt slow', created_at: new Date(Date.now() - 1000 * 60 * 410).toISOString() }
+    ];
+
+    const REASON_EXAMPLES = {
+      great: [
+        'e.g., the night we laughed until the streetlights went off',
+        'e.g., someone’s voice at 1 a.m. making everything lighter',
+        'e.g., a glance across the room I still think about'
+      ],
+      okay: [
+        'e.g., shared earphones on a cold evening walk',
+        'e.g., warm tea when the whole house was asleep',
+        'e.g., learning to be gentle with myself'
+      ],
+      rough: [
+        'e.g., the one text that reminded me I wasn’t alone',
+        'e.g., holding on quietly until the mornings got softer',
+        'e.g., waking up and choosing softness anyway'
+      ]
+    };
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const state = {
+      view: 'arrive', // arrive | name | mood | reason | preview | sky
+      visitor: {
+        name: '',
+        mood: null,
+        reason: null,
+        published: false,
+        publishedId: null
+      },
+      invite: null, // { name, mood, reason } if arrived via ?l=
+      stars: [],    // loaded public stars
+      skyNodes: [], // positioned stars for canvas rendering
+      selectedNode: null,
+      myStarIds: new Set(JSON.parse(localStorage.getItem('kal_my_stars') || '[]')),
+      soundEnabled: false,
+      lastCardDataUrl: null,
+      visitedIds: new Set()
+    };
+
+    /* =========================================================================
+       UTILITIES (XSS-SAFE, UTF-8 SAFE, DETERMINISTIC)
+       ========================================================================= */
+    const $ = (id) => document.getElementById(id);
+
+    function charCount(str) {
+      return [...(str || '')].length;
+    }
+
+    function trimToChars(str, max) {
+      return [...str].slice(0, max).join('');
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function lightNumber(name, mood) {
+      const h = hashString(`${name}:${mood || 'okay'}`);
+      return String((h % 899) + 101).padStart(3, '0');
+    }
+
+    function encodeSharePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeSharePayload(str) {
+      try {
+        if (!str || str.length > 520) return null;
+        const pad = str.length % 4 ? '='.repeat(4 - (str.length % 4)) : '';
+        const b64 = str.replace(/-/g, '+').replace(/_/g, '/') + pad;
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        if (!parsed || typeof parsed.n !== 'string') return null;
+        const mood = ['great', 'okay', 'rough'].includes(parsed.m) ? parsed.m : 'okay';
+        const name = trimToChars(parsed.n.trim(), 24);
+        if (!name) return null;
+        const reason = typeof parsed.r === 'string'
+          ? (trimToChars(parsed.r.trim(), 60) || null)
+          : null;
+        return { name, mood, reason };
+      } catch {
+        return null;
+      }
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return 'tonight';
+      const diffMs = Date.now() - new Date(iso).getTime();
+      if (Number.isNaN(diffMs) || diffMs < 45000) return 'just now';
+      const mins = Math.floor(diffMs / 60000);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      return `${days}d ago`;
+    }
+
+    function formatHeaderDate() {
+      const now = new Date();
+      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+      return `${months[now.getMonth()]} ${now.getDate()} · ${now.getFullYear()}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    /* =========================================================================
+       WEB AUDIO SKY MUSIC BOX (Zero external assets)
+       ========================================================================= */
+    const soundEngine = {
+      ctx: null,
+      padOsc1: null,
+      padOsc2: null,
+      padGain: null,
+
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => { });
+        }
+        return true;
+      },
+
+      toggle() {
+        state.soundEnabled = !state.soundEnabled;
+        $('sound-toggle').classList.toggle('active', state.soundEnabled);
+        if (state.soundEnabled) {
+          if (!this.ensure()) {
+            state.soundEnabled = false;
+            $('sound-toggle').classList.remove('active');
+            return;
+          }
+          this.startPad();
+          this.chime(0.42, state.visitor.mood || (state.invite && state.invite.mood) || 'neutral');
+          showToast('Night sky chimes on');
+        } else {
+          this.stopPad();
+          showToast('Chimes muted');
+        }
+      },
+
+      startPad() {
+        if (!this.ctx || this.padGain) return;
+        const now = this.ctx.currentTime;
+        const moodCfg = MOODS[state.visitor.mood || 'neutral'];
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(340, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.022, now + 1.4);
+
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        o1.type = 'sine';
+        o2.type = 'triangle';
+        o1.frequency.setValueAtTime(moodCfg.chord[0], now);
+        o2.frequency.setValueAtTime(moodCfg.chord[1], now);
+
+        o1.connect(filter);
+        o2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        o1.start(now);
+        o2.start(now);
+        this.padOsc1 = o1;
+        this.padOsc2 = o2;
+        this.padGain = gain;
+      },
+
+      updatePadMood(moodKey) {
+        if (!state.soundEnabled || !this.ctx || !this.padOsc1) return;
+        const now = this.ctx.currentTime;
+        const cfg = MOODS[moodKey || 'neutral'];
+        this.padOsc1.frequency.exponentialRampToValueAtTime(cfg.chord[0], now + 0.9);
+        this.padOsc2.frequency.exponentialRampToValueAtTime(cfg.chord[1], now + 0.9);
+      },
+
+      stopPad() {
+        if (!this.ctx || !this.padGain) return;
+        const now = this.ctx.currentTime;
+        const g = this.padGain;
+        const o1 = this.padOsc1;
+        const o2 = this.padOsc2;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+        setTimeout(() => {
+          try { o1.stop(); o2.stop(); o1.disconnect(); o2.disconnect(); g.disconnect(); } catch { }
+        }, 550);
+        this.padGain = null;
+        this.padOsc1 = null;
+        this.padOsc2 = null;
+      },
+
+      chime(yNorm = 0.5, moodKey = 'neutral') {
+        if (!state.soundEnabled || !this.ensure()) return;
+        const cfg = MOODS[moodKey] || MOODS.neutral;
+        const idx = Math.max(0, Math.min(cfg.notes.length - 1, Math.floor((1 - yNorm) * cfg.notes.length)));
+        const freq = cfg.notes[idx];
+        const now = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const shimmer = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const shimmerGain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        shimmer.type = 'sine';
+        shimmer.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.065, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.9);
+
+        shimmerGain.gain.setValueAtTime(0.0001, now);
+        shimmerGain.gain.exponentialRampToValueAtTime(0.016, now + 0.02);
+        shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.1);
+
+        osc.connect(gain);
+        shimmer.connect(shimmerGain);
+        shimmerGain.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        shimmer.start(now);
+        osc.stop(now + 2.0);
+        shimmer.stop(now + 1.2);
+      }
+    };
+
+    /* =========================================================================
+       SUPABASE REST + GRACEFUL DEMO FALLBACK
+       ========================================================================= */
+    async function loadPublicStars() {
+      if (!IS_CONFIGURED) {
+        $('demo-badge').style.display = 'inline-block';
+        const localSaved = JSON.parse(localStorage.getItem('kal_demo_stars') || '[]');
+        state.stars = [...localSaved, ...DEMO_SEED_STARS].slice(0, 100);
+        rebuildSkyNodes();
+        updateSkyCounter();
+        return;
+      }
+
+      try {
+        const url = `${CONFIG.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/stars?select=id,name,reason,mood,created_at&visible=eq.true&order=created_at.desc&limit=100`;
+        const res = await fetch(url, {
+          headers: {
+            apikey: CONFIG.SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${CONFIG.SUPABASE_ANON_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const rows = await res.json();
+        state.stars = Array.isArray(rows) ? rows : [];
+      } catch (err) {
+        console.warn('Could not load live sky, keeping local fallback:', err);
+        if (!state.stars.length) state.stars = [...DEMO_SEED_STARS];
+        showToast('Sky had trouble refreshing — showing cached lights');
+      }
+      rebuildSkyNodes();
+      updateSkyCounter();
+    }
+
+    async function publishStarToDb(payload) {
+      if (!IS_CONFIGURED) {
+        const demoRow = {
+          id: `local-${Date.now()}`,
+          name: payload.name,
+          reason: payload.reason,
+          mood: payload.mood,
+          created_at: new Date().toISOString()
+        };
+        const existing = JSON.parse(localStorage.getItem('kal_demo_stars') || '[]');
+        localStorage.setItem('kal_demo_stars', JSON.stringify([demoRow, ...existing].slice(0, 40)));
+        state.stars = [demoRow, ...state.stars].slice(0, 100);
+        return demoRow;
+      }
+
+      const url = `${CONFIG.SUPABASE_URL.replace(/\/$/, '')}/rest/v1/stars`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+          apikey: CONFIG.SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${CONFIG.SUPABASE_ANON_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
+        },
+        body: JSON.stringify({
+          name: payload.name,
+          reason: payload.reason,
+          mood: payload.mood
+        })
+      });
+
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(txt || `Publish failed (${res.status})`);
+      }
+
+      const inserted = await res.json();
+      const row = Array.isArray(inserted) ? inserted[0] : inserted;
+      if (row) {
+        state.stars = [row, ...state.stars.filter(s => s.id !== row.id)].slice(0, 100);
+      }
+      return row;
+    }
+
+    /* =========================================================================
+       CANVAS SKY ENGINE (Ambient Intro + Golden-Spiral Interactive Sky)
+       ========================================================================= */
+    const canvas = $('sky-canvas');
+    const ctx = canvas.getContext('2d');
+
+    const skyCam = {
+      w: window.innerWidth,
+      h: window.innerHeight,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      panX: 0,
+      panY: 0,
+      targetPanX: 0,
+      targetPanY: 0,
+      virtualW: 680,
+      virtualH: 820,
+      dragging: false,
+      dragMoved: false,
+      lastX: 0,
+      lastY: 0,
+      downX: 0,
+      downY: 0,
+      curBgTop: [...MOODS.neutral.bgTop],
+      curBgBottom: [...MOODS.neutral.bgBottom],
+      curAccent: [...MOODS.neutral.rgb],
+      dust: [],
+      meteors: [],
+      nextMeteorAt: 1400,
+      trails: [],
+      sparks: [],
+      bursts: [],
+      lastTrailAt: 0,
+      ripple: null // { x, y, born, rgb }
+    };
+
+    function initDust() {
+      skyCam.dust = [];
+      for (let i = 0; i < 95; i++) {
+        skyCam.dust.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: 0.6 + Math.random() * 1.35,
+          alpha: 0.2 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.4 + Math.random() * 1.2,
+          tinted: i % 4 === 0,
+          isMiniStar: i % 7 === 0
+        });
+      }
+    }
+
+    function resizeCanvas() {
+      skyCam.w = window.innerWidth;
+      skyCam.h = window.innerHeight;
+      skyCam.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(skyCam.w * skyCam.dpr);
+      canvas.height = Math.floor(skyCam.h * skyCam.dpr);
+      canvas.style.width = `${skyCam.w}px`;
+      canvas.style.height = `${skyCam.h}px`;
+      skyCam.virtualW = Math.max(skyCam.w * 1.18, 580);
+      skyCam.virtualH = Math.max(skyCam.h * 1.18, 760);
+      rebuildSkyNodes();
+    }
+
+    function rebuildSkyNodes() {
+      const list = [...state.stars];
+      let twinIdx = -1;
+
+      // If the visitor came from a friend's link, check if the friend is already in the sky,
+      // or inject them gently as a paired twin beacon in this visitor's sky view.
+      if (state.invite) {
+        const matchIdx = list.findIndex(
+          s => s.name.toLowerCase() === state.invite.name.toLowerCase() &&
+            (s.reason || null) === (state.invite.reason || null)
+        );
+        if (matchIdx >= 0) {
+          twinIdx = matchIdx;
+        } else {
+          list.splice(Math.min(1, list.length), 0, {
+            id: 'invite-twin',
+            name: state.invite.name,
+            mood: state.invite.mood,
+            reason: state.invite.reason,
+            created_at: null,
+            isTwin: true
+          });
+        }
+      }
+
+      const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+      const padX = 72;
+      const padTop = 98;
+      const padBottom = 128;
+      const usableW = Math.max(300, skyCam.virtualW - padX * 2);
+      const usableH = Math.max(360, skyCam.virtualH - padTop - padBottom);
+      const cx = skyCam.virtualW / 2;
+      const cy = padTop + usableH / 2;
+
+      const total = Math.max(list.length, 1);
+
+      state.skyNodes = list.map((star, idx) => {
+        // Golden-angle spiral keeps every star organically spaced & thumb-tappable
+        const norm = (idx + 0.5) / total;
+        const radius = Math.sqrt(norm);
+        const h = hashString(`${star.id || star.name}-${idx}`);
+        const angle = idx * goldenAngle + ((h % 100) / 100) * 0.25;
+        const rx = Math.cos(angle) * radius * (usableW * 0.48);
+        const ry = Math.sin(angle) * radius * (usableH * 0.48);
+
+        const isMine = state.myStarIds.has(star.id) || (state.visitor.publishedId && star.id === state.visitor.publishedId);
+        const isTwin = Boolean(star.isTwin) || idx === twinIdx;
+
+        return {
+          star,
+          vx: cx + rx,
+          vy: cy + ry,
+          curVx: cx + rx,
+          curVy: cy + ry,
+          phase: (h % 628) / 100,
+          floatAmpX: 5.5 + ((h >> 3) % 35) / 10,
+          floatAmpY: 4.5 + ((h >> 6) % 30) / 10,
+          floatSpeed: 0.22 + ((h >> 9) % 16) / 100,
+          stillness: 0,
+          baseSize: isMine || isTwin ? 20.5 : 11.2 + (h % 55) / 10,
+          rot: ((h % 360) * Math.PI) / 180 * 0.08,
+          isMine,
+          isTwin
+        };
+      });
+    }
+
+    function clampPan(px, py) {
+      const maxX = Math.max(0, (skyCam.virtualW - skyCam.w) / 2 + 40);
+      const maxY = Math.max(0, (skyCam.virtualH - skyCam.h) / 2 + 40);
+      return [
+        Math.max(-maxX, Math.min(maxX, px)),
+        Math.max(-maxY, Math.min(maxY, py))
+      ];
+    }
+
+    function focusCameraOnNode(node, openSheet = true) {
+      if (!node) return;
+      const offsetX = node.vx - skyCam.virtualW / 2;
+      // Leave room at bottom when whisper sheet opens
+      const offsetY = (node.vy - skyCam.virtualH / 2) + (openSheet ? 68 : 0);
+      const [cx, cy] = clampPan(offsetX, offsetY);
+      skyCam.targetPanX = cx;
+      skyCam.targetPanY = cy;
+      if (openSheet) selectSkyNode(node);
+    }
+
+    function traceCelestialStarPath(c, x, y, points, outerR, innerR, rot = 0) {
+      c.beginPath();
+      const step = Math.PI / points;
+      for (let i = 0; i < points * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = rot + i * step - Math.PI / 2;
+        const px = x + Math.cos(angle) * r;
+        const py = y + Math.sin(angle) * r;
+        if (i === 0) {
+          c.moveTo(px, py);
+        } else if (i % 2 === 1) {
+          const prevAngle = rot + (i - 1) * step - Math.PI / 2;
+          const ctrlR = innerR * 1.15;
+          const ctrlAngle = prevAngle + step * 0.45;
+          c.quadraticCurveTo(x + Math.cos(ctrlAngle) * ctrlR, y + Math.sin(ctrlAngle) * ctrlR, px, py);
+        } else {
+          const ctrlR = innerR * 1.15;
+          const ctrlAngle = angle - step * 0.45;
+          c.quadraticCurveTo(x + Math.cos(ctrlAngle) * ctrlR, y + Math.sin(ctrlAngle) * ctrlR, px, py);
+        }
+      }
+      c.closePath();
+    }
+
+    function drawCelestialStar(c, x, y, outerR, rgb, alpha, rot = 0, fullEight = true, ring = false) {
+      const [r, g, b] = rgb;
+      const glowR = outerR * 2.35;
+
+      // Soft warm outer nebula bloom
+      const glow = c.createRadialGradient(x, y, 0, x, y, glowR);
+      glow.addColorStop(0, `rgba(255, 252, 245, ${alpha * 0.65})`);
+      glow.addColorStop(0.28, `rgba(${r}, ${g}, ${b}, ${alpha * 0.42})`);
+      glow.addColorStop(0.68, `rgba(${r}, ${g}, ${b}, ${alpha * 0.1})`);
+      glow.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+      c.fillStyle = glow;
+      c.beginPath();
+      c.arc(x, y, glowR, 0, Math.PI * 2);
+      c.fill();
+
+      // Secondary diagonal 4-point rays (gives rich 8-point celestial star silhouette)
+      if (fullEight) {
+        traceCelestialStarPath(c, x, y, 4, outerR * 0.56, outerR * 0.12, rot + Math.PI / 4);
+        c.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.72})`;
+        c.fill();
+      }
+
+      // Primary 4-point sculpted star rays with white-hot core fading to mood color tips
+      const starGrad = c.createRadialGradient(x, y, 0, x, y, outerR);
+      starGrad.addColorStop(0, `rgba(255, 253, 248, ${Math.min(1, alpha + 0.1)})`);
+      starGrad.addColorStop(0.32, `rgba(255, 248, 232, ${alpha * 0.94})`);
+      starGrad.addColorStop(0.68, `rgba(${r}, ${g}, ${b}, ${alpha * 0.88})`);
+      starGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, ${alpha * 0.15})`);
+
+      traceCelestialStarPath(c, x, y, 4, outerR, outerR * 0.21, rot);
+      c.fillStyle = starGrad;
+      c.fill();
+
+      // Luminous pinpoint core
+      c.fillStyle = `rgba(255, 254, 250, ${Math.min(1, alpha + 0.15)})`;
+      c.beginPath();
+      c.arc(x, y, Math.max(1.5, outerR * 0.14), 0, Math.PI * 2);
+      c.fill();
+
+      if (ring) {
+        c.save();
+        c.strokeStyle = `rgba(${r}, ${g}, ${b}, ${alpha * 0.48})`;
+        c.lineWidth = 1.15;
+        c.beginPath();
+        c.arc(x, y, outerR * 1.25, 0, Math.PI * 2);
+        c.stroke();
+
+        c.setLineDash([2, 5]);
+        c.strokeStyle = `rgba(255, 250, 240, ${alpha * 0.26})`;
+        c.beginPath();
+        c.arc(x, y, outerR * 1.62, rot * 2, rot * 2 + Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+    }
+
+    function spawnMeteor(ts) {
+      const startX = skyCam.w * (0.15 + Math.random() * 0.75);
+      const startY = skyCam.h * (0.04 + Math.random() * 0.28);
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const angle = dir > 0 ? (0.35 + Math.random() * 0.35) : (Math.PI - 0.35 - Math.random() * 0.35);
+      const speed = 420 + Math.random() * 260;
+      skyCam.meteors.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        born: ts,
+        life: 950 + Math.random() * 450,
+        rgb: [...skyCam.curAccent]
+      });
+    }
+
+    function spawnTrailMote(x, y) {
+      if (skyCam.trails.length > 44) skyCam.trails.shift();
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 0.25 + Math.random() * 0.65;
+      skyCam.trails.push({
+        x,
+        y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 0.25,
+        size: 3.5 + Math.random() * 4.5,
+        life: 1.0,
+        rgb: [...skyCam.curAccent]
+      });
+    }
+
+    function launchSparkToNode(node) {
+      if (!node) return;
+      const shiftX = (skyCam.w - skyCam.virtualW) / 2 - skyCam.panX;
+      const shiftY = (skyCam.h - skyCam.virtualH) / 2 - skyCam.panY;
+      const tx = (node.curVx ?? node.vx) + shiftX;
+      const ty = (node.curVy ?? node.vy) + shiftY;
+      const cfg = MOODS[node.star.mood] || MOODS.great;
+
+      skyCam.sparks.push({
+        sx: skyCam.w / 2,
+        sy: skyCam.h - 110,
+        tx,
+        ty,
+        node,
+        born: performance.now(),
+        dur: 720,
+        rgb: cfg.rgb
+      });
+
+      soundEngine.chime(0.82, node.star.mood);
+      setTimeout(() => soundEngine.chime(0.95, node.star.mood), 140);
+      showToast(`Sent a spark to ${node.star.name}’s star ✨`);
+    }
+
+    function lerpTriple(cur, target, t) {
+      cur[0] += (target[0] - cur[0]) * t;
+      cur[1] += (target[1] - cur[1]) * t;
+      cur[2] += (target[2] - cur[2]) * t;
+    }
+
+    function renderFrame(ts) {
+      const t = ts * 0.001;
+      const activeMoodKey =
+        state.visitor.mood ||
+        (state.view === 'arrive' && state.invite ? state.invite.mood : 'neutral');
+      const moodCfg = MOODS[activeMoodKey] || MOODS.neutral;
+
+      lerpTriple(skyCam.curBgTop, moodCfg.bgTop, 0.035);
+      lerpTriple(skyCam.curBgBottom, moodCfg.bgBottom, 0.035);
+      lerpTriple(skyCam.curAccent, moodCfg.rgb, 0.05);
+
+      skyCam.panX += (skyCam.targetPanX - skyCam.panX) * 0.1;
+      skyCam.panY += (skyCam.targetPanY - skyCam.panY) * 0.1;
+
+      ctx.save();
+      ctx.scale(skyCam.dpr, skyCam.dpr);
+
+      // Night sky gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, skyCam.h);
+      bg.addColorStop(0, `rgb(${skyCam.curBgTop.map(Math.round).join(',')})`);
+      bg.addColorStop(1, `rgb(${skyCam.curBgBottom.map(Math.round).join(',')})`);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, skyCam.w, skyCam.h);
+
+      // Subtle diagonal Milky Way wash + romantic nebula bloom
+      const [ar, ag, ab] = skyCam.curAccent.map(Math.round);
+      const milky = ctx.createLinearGradient(0, skyCam.h * 0.15, skyCam.w, skyCam.h * 0.85);
+      milky.addColorStop(0, 'rgba(0,0,0,0)');
+      milky.addColorStop(0.5, `rgba(${ar}, ${ag}, ${ab}, 0.055)`);
+      milky.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = milky;
+      ctx.fillRect(0, 0, skyCam.w, skyCam.h);
+
+      const nebX = skyCam.w * 0.5 - skyCam.panX * 0.12;
+      const nebY = (state.view === 'sky' ? skyCam.h * 0.44 : skyCam.h * 0.23) - skyCam.panY * 0.12;
+      const neb = ctx.createRadialGradient(nebX, nebY, 10, nebX, nebY, Math.max(skyCam.w, skyCam.h) * 0.68);
+      neb.addColorStop(0, `rgba(${ar}, ${ag}, ${ab}, 0.13)`);
+      neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = neb;
+      ctx.fillRect(0, 0, skyCam.w, skyCam.h);
+
+      // Ambient drifting stardust + background mini-stars
+      for (let i = 0; i < skyCam.dust.length; i++) {
+        const d = skyCam.dust[i];
+        d.x = (d.x + moodCfg.driftX * 0.0005 * d.speed + 1) % 1;
+        d.y = (d.y + moodCfg.driftY * 0.0006 * d.speed + 1) % 1;
+
+        const px = ((d.x * skyCam.w - skyCam.panX * 0.18) % skyCam.w + skyCam.w) % skyCam.w;
+        const py = ((d.y * skyCam.h - skyCam.panY * 0.18) % skyCam.h + skyCam.h) % skyCam.h;
+        const pulse = 0.52 + 0.48 * Math.sin(t * moodCfg.twinkle * d.speed + d.phase);
+        const alpha = d.alpha * pulse;
+
+        if (d.isMiniStar) {
+          traceCelestialStarPath(ctx, px, py, 4, d.r * 3.4, d.r * 0.72, d.phase);
+          ctx.fillStyle = d.tinted
+            ? `rgba(${ar}, ${ag}, ${ab}, ${alpha * 0.9})`
+            : `rgba(246, 248, 255, ${alpha * 0.85})`;
+          ctx.fill();
+        } else {
+          ctx.fillStyle = d.tinted
+            ? `rgba(${ar}, ${ag}, ${ab}, ${alpha})`
+            : `rgba(242, 244, 255, ${alpha * 0.75})`;
+          ctx.beginPath();
+          ctx.arc(px, py, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Occasional shooting stars
+      if (ts > skyCam.nextMeteorAt) {
+        spawnMeteor(ts);
+        skyCam.nextMeteorAt = ts + 4200 + Math.random() * 5200;
+      }
+      for (let i = skyCam.meteors.length - 1; i >= 0; i--) {
+        const m = skyCam.meteors[i];
+        const age = (ts - m.born) / m.life;
+        if (age >= 1) {
+          skyCam.meteors.splice(i, 1);
+          continue;
+        }
+        const dt = (ts - m.born) * 0.001;
+        const mx = m.x + m.vx * dt;
+        const my = m.y + m.vy * dt;
+        const tailLen = 90;
+        const norm = Math.hypot(m.vx, m.vy) || 1;
+        const tx = mx - (m.vx / norm) * tailLen;
+        const ty = my - (m.vy / norm) * tailLen;
+        const fade = Math.sin(age * Math.PI);
+        const [mr, mg, mb] = m.rgb;
+
+        const mGrad = ctx.createLinearGradient(mx, my, tx, ty);
+        mGrad.addColorStop(0, `rgba(255, 253, 246, ${fade * 0.95})`);
+        mGrad.addColorStop(0.3, `rgba(${mr}, ${mg}, ${mb}, ${fade * 0.55})`);
+        mGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.strokeStyle = mGrad;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+
+        traceCelestialStarPath(ctx, mx, my, 4, 6.5, 1.4, t * 2);
+        ctx.fillStyle = `rgba(255, 253, 246, ${fade})`;
+        ctx.fill();
+      }
+
+      if (state.view !== 'sky') {
+        // Hero sculpted celestial star above the centered prompt card
+        const heroX = skyCam.w / 2;
+        const heroY = Math.max(96, skyCam.h * 0.21);
+        const breath = 1 + 0.08 * Math.sin(t * (activeMoodKey === 'rough' ? 1.4 : 2.1));
+        const stageScale =
+          state.view === 'arrive' ? 32 :
+            state.view === 'name' ? 35 :
+              state.view === 'mood' ? 39 :
+                state.view === 'reason' ? 41 : 47;
+
+        // Subtle astrolabe halo arcs behind hero star
+        ctx.save();
+        ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, 0.14)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(heroX, heroY, stageScale * 1.45, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([2, 7]);
+        ctx.beginPath();
+        ctx.arc(heroX, heroY, stageScale * 1.95, t * 0.15, t * 0.15 + Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        drawCelestialStar(
+          ctx,
+          heroX,
+          heroY,
+          stageScale * breath,
+          skyCam.curAccent,
+          0.98,
+          Math.sin(t * 0.5) * 0.04,
+          true,
+          state.view === 'preview'
+        );
+
+        // Orbiting romantic micro-sparkles around the hero star
+        for (let k = 0; k < 3; k++) {
+          const ang = t * (0.45 + k * 0.12) + k * 2.1;
+          const orbR = stageScale * (1.25 + k * 0.34);
+          const ox = heroX + Math.cos(ang) * orbR;
+          const oy = heroY + Math.sin(ang) * (orbR * 0.58);
+          traceCelestialStarPath(ctx, ox, oy, 4, 4.8, 1.1, ang);
+          ctx.fillStyle = `rgba(${ar}, ${ag}, ${ab}, 0.72)`;
+          ctx.fill();
+        }
+
+        // Companion twin star if arrived from a friend's link
+        if (state.invite && state.view !== 'arrive') {
+          const twinCfg = MOODS[state.invite.mood] || MOODS.okay;
+          const tx = heroX - Math.min(106, skyCam.w * 0.24);
+          const ty = heroY + 28;
+          ctx.save();
+          ctx.setLineDash([3, 6]);
+          ctx.strokeStyle = 'rgba(255, 250, 235, 0.24)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(heroX, heroY);
+          ctx.stroke();
+          ctx.restore();
+          drawCelestialStar(ctx, tx, ty, 16, twinCfg.rgb, 0.88, -t * 0.15, true, false);
+        }
+      } else {
+        // Public Sky view
+        const shiftX = (skyCam.w - skyCam.virtualW) / 2 - skyCam.panX;
+        const shiftY = (skyCam.h - skyCam.virtualH) / 2 - skyCam.panY;
+
+        // Update tethered slow orbital drift (settles gently when selected)
+        for (let i = 0; i < state.skyNodes.length; i++) {
+          const node = state.skyNodes[i];
+          const targetStill = state.selectedNode === node ? 1 : 0;
+          node.stillness += (targetStill - node.stillness) * 0.06;
+          const amp = 1 - node.stillness;
+          node.curVx = node.vx + Math.sin(t * node.floatSpeed + node.phase) * node.floatAmpX * amp;
+          node.curVy = node.vy + Math.cos(t * node.floatSpeed * 0.78 + node.phase * 1.3) * node.floatAmpY * amp;
+        }
+
+        // Faint same-mood constellation threads swaying gently between neighboring lights
+        ctx.save();
+        ctx.lineWidth = 0.8;
+        for (let i = 0; i < state.skyNodes.length; i++) {
+          const a = state.skyNodes[i];
+          const ax = a.curVx + shiftX;
+          const ay = a.curVy + shiftY;
+          for (let j = i + 1; j < state.skyNodes.length; j++) {
+            const b = state.skyNodes[j];
+            if (a.star.mood !== b.star.mood) continue;
+            const dist = Math.hypot(a.vx - b.vx, a.vy - b.vy);
+            if (dist < 135) {
+              const cRgb = (MOODS[a.star.mood] || MOODS.okay).rgb;
+              ctx.strokeStyle = `rgba(${cRgb[0]}, ${cRgb[1]}, ${cRgb[2]}, 0.085)`;
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.lineTo(b.curVx + shiftX, b.curVy + shiftY);
+              ctx.stroke();
+              break; // Keep constellations delicate & uncluttered
+            }
+          }
+        }
+        ctx.restore();
+
+        // Twin constellation thread + traveling heartbeat pulse
+        const myNode = state.skyNodes.find(n => n.isMine);
+        const twinNode = state.skyNodes.find(n => n.isTwin);
+        if (myNode && twinNode && myNode !== twinNode) {
+          const x1 = myNode.curVx + shiftX;
+          const y1 = myNode.curVy + shiftY;
+          const x2 = twinNode.curVx + shiftX;
+          const y2 = twinNode.curVy + shiftY;
+
+          ctx.save();
+          ctx.setLineDash([4, 6]);
+          ctx.strokeStyle = 'rgba(246, 224, 174, 0.44)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          ctx.restore();
+
+          const pulsePos = 0.5 + 0.5 * Math.sin(t * 1.4);
+          const px = x1 + (x2 - x1) * pulsePos;
+          const py = y1 + (y2 - y1) * pulsePos;
+          traceCelestialStarPath(ctx, px, py, 4, 6.2, 1.3, t * 2);
+          ctx.fillStyle = 'rgba(255, 246, 220, 0.92)';
+          ctx.fill();
+        }
+
+        // Render all sculpted sky stars
+        for (let i = 0; i < state.skyNodes.length; i++) {
+          const node = state.skyNodes[i];
+          const sx = node.curVx + shiftX;
+          const sy = node.curVy + shiftY;
+          if (sx < -60 || sx > skyCam.w + 60 || sy < -60 || sy > skyCam.h + 60) continue;
+
+          const cfg = MOODS[node.star.mood] || MOODS.okay;
+          const isSelected = state.selectedNode === node;
+          const twinkle = 0.88 + 0.14 * Math.sin(t * cfg.twinkle * 1.6 + node.phase);
+          const outerR = node.baseSize * (isSelected ? 1.42 : 1) * twinkle;
+          const rot = node.rot + Math.sin(t * 0.6 + node.phase) * 0.05;
+
+          drawCelestialStar(
+            ctx,
+            sx,
+            sy,
+            outerR,
+            cfg.rgb,
+            isSelected ? 1 : 0.92,
+            rot,
+            true,
+            node.isMine || isSelected
+          );
+
+          if (node.isMine || node.isTwin) {
+            ctx.fillStyle = 'rgba(255, 250, 240, 0.78)';
+            ctx.font = '500 11px "Plus Jakarta Sans", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(node.isMine ? 'yours ✨' : node.star.name, sx, sy + outerR + 15);
+          }
+        }
+
+        // Active spark projectiles sent from Whisper Sheet
+        for (let i = skyCam.sparks.length - 1; i >= 0; i--) {
+          const sp = skyCam.sparks[i];
+          const p = (ts - sp.born) / sp.dur;
+          const targetX = sp.node.curVx + shiftX;
+          const targetY = sp.node.curVy + shiftY;
+          if (p >= 1) {
+            for (let k = 0; k < 10; k++) {
+              const a = (k / 10) * Math.PI * 2 + Math.random() * 0.4;
+              const v = 1.2 + Math.random() * 1.8;
+              skyCam.bursts.push({
+                vx: Math.cos(a) * v,
+                vy: Math.sin(a) * v,
+                worldX: sp.node.curVx,
+                worldY: sp.node.curVy,
+                dx: 0,
+                dy: 0,
+                life: 1,
+                rgb: sp.rgb
+              });
+            }
+            skyCam.sparks.splice(i, 1);
+            continue;
+          }
+          const ease = 1 - Math.pow(1 - p, 2);
+          const arcX = sp.sx + (targetX - sp.sx) * ease + Math.sin(p * Math.PI) * 34;
+          const arcY = sp.sy + (targetY - sp.sy) * ease;
+          drawCelestialStar(ctx, arcX, arcY, 10, sp.rgb, 1, t * 4, true, false);
+        }
+
+        // Spark impact bursts
+        for (let i = skyCam.bursts.length - 1; i >= 0; i--) {
+          const b = skyCam.bursts[i];
+          b.dx += b.vx;
+          b.dy += b.vy;
+          b.life -= 0.025;
+          if (b.life <= 0) {
+            skyCam.bursts.splice(i, 1);
+            continue;
+          }
+          const bx = b.worldX + shiftX + b.dx;
+          const by = b.worldY + shiftY + b.dy;
+          traceCelestialStarPath(ctx, bx, by, 4, 5.5 * b.life, 1.2 * b.life, t * 2);
+          ctx.fillStyle = `rgba(${b.rgb[0]}, ${b.rgb[1]}, ${b.rgb[2]}, ${b.life})`;
+          ctx.fill();
+        }
+
+        // Landing ripple animation when just published
+        if (skyCam.ripple) {
+          const age = (ts - skyCam.ripple.born) / 1400;
+          if (age >= 1) {
+            skyCam.ripple = null;
+          } else {
+            const rx = skyCam.ripple.x + shiftX;
+            const ry = skyCam.ripple.y + shiftY;
+            const [rr, rg, rb] = skyCam.ripple.rgb;
+            ctx.save();
+            ctx.strokeStyle = `rgba(${rr}, ${rg}, ${rb}, ${(1 - age) * 0.78})`;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(rx, ry, 14 + age * 74, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Finger / cursor stardust trails across all views
+      for (let i = skyCam.trails.length - 1; i >= 0; i--) {
+        const tr = skyCam.trails[i];
+        tr.x += tr.vx;
+        tr.y += tr.vy;
+        tr.life -= 0.028;
+        if (tr.life <= 0) {
+          skyCam.trails.splice(i, 1);
+          continue;
+        }
+        traceCelestialStarPath(ctx, tr.x, tr.y, 4, tr.size * tr.life, tr.size * 0.22 * tr.life, tr.life * 2);
+        ctx.fillStyle = `rgba(${tr.rgb[0]}, ${tr.rgb[1]}, ${tr.rgb[2]}, ${tr.life * 0.85})`;
+        ctx.fill();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(renderFrame);
+    }
+
+    /* Finger/cursor fairy-dust trail anywhere on screen */
+    window.addEventListener('pointermove', (e) => {
+      const now = performance.now();
+      if (now - skyCam.lastTrailAt > 28) {
+        skyCam.lastTrailAt = now;
+        spawnTrailMote(e.clientX, e.clientY);
+      }
+    }, { passive: true });
+
+    /* Pointer / Touch interactions on Public Sky Canvas */
+    canvas.addEventListener('pointerdown', (e) => {
+      if (state.view !== 'sky') return;
+      skyCam.dragging = true;
+      skyCam.dragMoved = false;
+      skyCam.lastX = e.clientX;
+      skyCam.lastY = e.clientY;
+      skyCam.downX = e.clientX;
+      skyCam.downY = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!skyCam.dragging || state.view !== 'sky') return;
+      const dx = e.clientX - skyCam.lastX;
+      const dy = e.clientY - skyCam.lastY;
+      skyCam.lastX = e.clientX;
+      skyCam.lastY = e.clientY;
+
+      if (Math.hypot(e.clientX - skyCam.downX, e.clientY - skyCam.downY) > 7) {
+        skyCam.dragMoved = true;
+      }
+
+      const [cx, cy] = clampPan(skyCam.targetPanX - dx, skyCam.targetPanY - dy);
+      skyCam.targetPanX = cx;
+      skyCam.targetPanY = cy;
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      if (!skyCam.dragging) return;
+      skyCam.dragging = false;
+      if (state.view !== 'sky' || skyCam.dragMoved) return;
+
+      // Tap detection: find closest star within generous 36px thumb radius
+      const shiftX = (skyCam.w - skyCam.virtualW) / 2 - skyCam.panX;
+      const shiftY = (skyCam.h - skyCam.virtualH) / 2 - skyCam.panY;
+      let best = null;
+      let bestDist = 36;
+
+      for (const node of state.skyNodes) {
+        const sx = (node.curVx ?? node.vx) + shiftX;
+        const sy = (node.curVy ?? node.vy) + shiftY;
+        const d = Math.hypot(e.clientX - sx, e.clientY - sy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = node;
+        }
+      }
+
+      if (best) {
+        const yNorm = Math.max(0, Math.min(1, e.clientY / Math.max(1, skyCam.h)));
+        soundEngine.chime(yNorm, best.star.mood);
+        selectSkyNode(best);
+      } else {
+        closeWhisperSheet();
+      }
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      skyCam.dragging = false;
+    });
+
+    /* =========================================================================
+       NAVIGATION & VIEW UPDATES
+       ========================================================================= */
+    function setView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+
+      const stage = $('stage');
+      const skyHud = $('sky-hud');
+      const counterPill = $('sky-counter-pill');
+      const midnightPill = $('midnight-label');
+      const topBack = $('top-back-btn');
+
+      if (viewName === 'sky') {
+        stage.classList.add('hidden');
+        skyHud.classList.add('active');
+        counterPill.style.display = 'inline-flex';
+        midnightPill.style.display = 'inline-flex';
+        updateMidnightWhisper();
+        topBack.style.display = 'inline-flex';
+        topBack.textContent = (state.visitor.name && state.visitor.mood) ? '← My star' : '← Back';
+        updateSkyControls();
+      } else {
+        const target = $(`view-${viewName}`);
+        if (target) target.classList.add('active');
+        stage.classList.remove('hidden');
+        skyHud.classList.remove('active');
+        counterPill.style.display = 'none';
+        midnightPill.style.display = 'none';
+        topBack.style.display = 'none';
+        closeWhisperSheet();
+      }
+
+      if (viewName === 'preview') renderPreviewCard();
+    }
+
+    function updateMidnightWhisper() {
+      const now = new Date();
+      const el = $('midnight-label');
+      if (now.getMonth() === 11 && now.getDate() === 31) {
+        const midnight = new Date(now.getFullYear() + 1, 0, 1, 0, 0, 0);
+        const minsLeft = Math.max(1, Math.round((midnight - now) / 60000));
+        const h = Math.floor(minsLeft / 60);
+        const m = minsLeft % 60;
+        el.textContent = h > 0 ? `${h}h ${m}m to midnight` : `${m}m to midnight`;
+      } else if (now.getMonth() === 0 && now.getDate() === 1) {
+        el.textContent = `first sky of ${now.getFullYear()}`;
+      } else {
+        el.textContent = 'under tonight’s sky';
+      }
+    }
+
+    function applyMood(moodKey) {
+      state.visitor.mood = moodKey;
+      document.body.setAttribute('data-mood', moodKey || 'neutral');
+      soundEngine.updatePadMood(moodKey || 'neutral');
+
+      document.querySelectorAll('.mood-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.choice === moodKey);
+      });
+      $('btn-mood-next').disabled = !moodKey;
+
+      // Update Step 3 prompt copy to honor the selected mood
+      const overline = $('reason-overline');
+      const title = $('reason-title');
+      const sub = $('reason-sub');
+      const input = $('input-reason');
+      const skipBtn = $('btn-rough-skip');
+      const hint = $('reason-hint');
+      const examples = REASON_EXAMPLES[moodKey] || REASON_EXAMPLES.okay;
+      input.placeholder = examples[Math.floor(Math.random() * examples.length)];
+      const who = state.visitor.name || 'love';
+
+      if (moodKey === 'great') {
+        overline.textContent = 'DON’T HOLD BACK';
+        title.innerHTML = 'What made your heart <span class="italic-em">race</span> this year?';
+        sub.textContent = 'A person, a 2 a.m. drive, a glance across the room, or a moment you never want to forget.';
+        skipBtn.style.display = 'none';
+        hint.textContent = 'Say the thing that still makes you smile when nobody’s watching.';
+      } else if (moodKey === 'okay') {
+        overline.textContent = 'THE QUIET MAGIC';
+        title.innerHTML = '';
+        title.appendChild(document.createTextNode('Even quiet nights '));
+        const sp = document.createElement('span');
+        sp.className = 'italic-em';
+        sp.textContent = 'glow,';
+        title.appendChild(sp);
+        title.appendChild(document.createTextNode(` ${who}.`));
+        sub.textContent = 'Give me one small, ordinary moment that secretly felt a little bit sweet.';
+        skipBtn.style.display = 'none';
+        hint.textContent = 'Sometimes the softest details stay longest.';
+      } else if (moodKey === 'rough') {
+        overline.textContent = 'NO FIREWORKS REQUIRED';
+        title.innerHTML = 'Come sit under the <span class="italic-em">quiet</span> stars.';
+        sub.textContent = 'If one tiny kindness kept you breathing this year, whisper it here—or leave it safely unspoken.';
+        skipBtn.style.display = 'block';
+        hint.textContent = 'Leaving it unspoken still hangs a quiet violet star for you.';
+      }
+      updateReasonValidation();
+    }
+
+    function updateReasonValidation() {
+      const val = $('input-reason').value.trim();
+      const count = charCount($('input-reason').value);
+      const countEl = $('char-count');
+      countEl.textContent = `${count} / 60`;
+      countEl.classList.toggle('near', count >= 50);
+      $('btn-reason-next').disabled = val.length === 0;
+    }
+
+    function renderPreviewCard() {
+      const { name, mood, reason, published } = state.visitor;
+      const num = lightNumber(name, mood);
+      const moodLabel = (MOODS[mood] || MOODS.okay).label.toUpperCase();
+      $('preview-coord').textContent = `LIGHT № ${num} · ${moodLabel}`;
+      $('preview-quote').textContent = reason ? `“${reason}”` : `“${UNSPOKEN_TEXT}”`;
+      $('preview-sign').textContent = `— ${name}`;
+
+      const pubBtn = $('btn-publish');
+      if (published) {
+        pubBtn.textContent = 'Hanging in tonight’s sky ✓';
+        pubBtn.disabled = true;
+      } else {
+        pubBtn.textContent = 'Hang it in the sky ✨';
+        pubBtn.disabled = false;
+      }
+    }
+
+    function updateSkyCounter() {
+      const count = state.stars.length;
+      $('sky-counter-text').textContent = count === 1 ? '1 light tonight' : `${count} lights tonight`;
+    }
+
+    function updateSkyControls() {
+      const hasStar = Boolean(state.visitor.name && state.visitor.mood);
+      const actionBtn = $('btn-sky-action');
+      const cardBtn = $('btn-sky-card');
+
+      if (!hasStar) {
+        actionBtn.textContent = '+ Leave your light';
+        cardBtn.style.display = 'none';
+      } else if (!state.visitor.published) {
+        actionBtn.textContent = '✦ Publish my star';
+        cardBtn.style.display = 'inline-flex';
+      } else {
+        actionBtn.textContent = 'Pass my light';
+        cardBtn.style.display = 'inline-flex';
+      }
+    }
+
+    function selectSkyNode(node) {
+      state.selectedNode = node;
+      state.visitedIds.add(node.star.id);
+      $('sky-hint').style.opacity = '0';
+
+      const sheet = $('whisper-sheet');
+      const cfg = MOODS[node.star.mood] || MOODS.okay;
+
+      $('whisper-dot').style.background = cfg.color;
+      $('whisper-dot').style.boxShadow = `0 0 12px ${cfg.color}`;
+
+      let label = cfg.label;
+      if (node.isMine) label += ' · Yours';
+      else if (node.isTwin) label += ' · Left for you';
+      $('whisper-mood-label').textContent = label;
+
+      const text = node.star.reason ? `“${node.star.reason}”` : `“${UNSPOKEN_TEXT}”`;
+      $('whisper-quote').textContent = text;
+
+      const timeStr = node.isTwin && !node.star.created_at
+        ? 'shared with you'
+        : formatRelativeTime(node.star.created_at);
+      $('whisper-meta').textContent = `— ${node.star.name} · ${timeStr}`;
+
+      sheet.style.borderColor = `${cfg.color}55`;
+      sheet.classList.add('open');
+    }
+
+    function closeWhisperSheet() {
+      state.selectedNode = null;
+      $('whisper-sheet').classList.remove('open');
+    }
+
+    /* =========================================================================
+       SHARE LINK & 1080×1920 STORY CARD GENERATOR
+       ========================================================================= */
+    function buildShareUrl() {
+      const token = encodeSharePayload({
+        n: state.visitor.name,
+        m: state.visitor.mood,
+        r: state.visitor.reason
+      });
+      const base = window.location.href.split('?')[0].split('#')[0];
+      return `${base}?l=${token}`;
+    }
+
+    async function passLightOn() {
+      if (!state.visitor.name || !state.visitor.mood) return;
+      const url = buildShareUrl();
+      const shareText = `${state.visitor.name} lit a star for you tonight—don’t let it burn alone before midnight ✨`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Keep a light on',
+            text: shareText,
+            url
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast('Star link copied — ready to send ✨');
+      } catch {
+        window.prompt('Copy your star link to pass on:', url);
+      }
+    }
+
+    function wrapCanvasLines(context, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = '';
+
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (context.measureText(test).width <= maxWidth) {
+          line = test;
+        } else {
+          if (line) lines.push(line);
+          // Fallback if a single word exceeds maxWidth
+          if (context.measureText(word).width > maxWidth) {
+            let chunk = '';
+            for (const ch of [...word]) {
+              if (context.measureText(chunk + ch).width > maxWidth && chunk) {
+                lines.push(chunk);
+                chunk = ch;
+              } else {
+                chunk += ch;
+              }
+            }
+            line = chunk;
+          } else {
+            line = word;
+          }
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    async function openStarCardModal() {
+      showToast('Painting your star card…');
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([
+          document.fonts.ready,
+          new Promise(r => setTimeout(r, 650))
+        ]);
+      }
+
+      const { name, mood, reason } = state.visitor;
+      const cfg = MOODS[mood] || MOODS.okay;
+      const W = 1080;
+      const H = 1920;
+
+      const off = document.createElement('canvas');
+      off.width = W;
+      off.height = H;
+      const c = off.getContext('2d');
+
+      // Deep gradient sky matching mood
+      const bg = c.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, `rgb(${cfg.bgTop.join(',')})`);
+      bg.addColorStop(0.55, `rgb(${cfg.bgBottom.join(',')})`);
+      bg.addColorStop(1, '#050711');
+      c.fillStyle = bg;
+      c.fillRect(0, 0, W, H);
+
+      // Ambient radial halo
+      const [r, g, b] = cfg.rgb;
+      const halo = c.createRadialGradient(W / 2, 690, 20, W / 2, 690, 620);
+      halo.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.24)`);
+      halo.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, 0.06)`);
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = halo;
+      c.fillRect(0, 0, W, H);
+
+      // Deterministic delicate starfield fingerprint from visitor's name
+      let seed = hashString(`${name}:${mood}:${reason || ''}`);
+      const nextRand = () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+
+      for (let i = 0; i < 110; i++) {
+        const sx = nextRand() * W;
+        const sy = nextRand() * H;
+        const sr = 1.2 + nextRand() * 2.5;
+        const sa = 0.18 + nextRand() * 0.58;
+        c.fillStyle = i % 6 === 0 ? `rgba(${r}, ${g}, ${b}, ${sa})` : `rgba(246, 244, 255, ${sa})`;
+        if (i % 4 === 0) {
+          traceCelestialStarPath(c, sx, sy, 4, sr * 3.8, sr * 0.78, nextRand() * 0.5);
+          c.fill();
+        } else {
+          c.beginPath();
+          c.arc(sx, sy, sr, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+
+      // Subtle astrolabe celestial rings around the hero star
+      const starX = W / 2;
+      const starY = 690;
+      c.save();
+      c.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.20)`;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.arc(starX, starY, 175, 0, Math.PI * 2);
+      c.stroke();
+
+      c.setLineDash([4, 14]);
+      c.strokeStyle = 'rgba(255, 250, 240, 0.14)';
+      c.beginPath();
+      c.arc(starX, starY, 245, 0, Math.PI * 2);
+      c.stroke();
+      c.restore();
+
+      // Faint echo of companion stars from the public sky (as real tiny 4-point stars!)
+      const companions = state.stars.slice(0, 12);
+      companions.forEach((st, idx) => {
+        const compCfg = MOODS[st.mood] || MOODS.okay;
+        const ang = idx * 2.39996;
+        const dist = 290 + (idx % 4) * 95;
+        const cx = W / 2 + Math.cos(ang) * dist;
+        const cy = 690 + Math.sin(ang) * (dist * 0.72);
+        const [cr, cg, cb] = compCfg.rgb;
+        traceCelestialStarPath(c, cx, cy, 4, 13, 2.8, idx * 0.4);
+        c.fillStyle = `rgba(${cr}, ${cg}, ${cb}, 0.56)`;
+        c.fill();
+      });
+
+      // Sculpted 8-point luminous Hero Star
+      drawCelestialStar(c, starX, starY, 125, [r, g, b], 1, 0, true, false);
+
+      // Top poetic coordinate header
+      c.textAlign = 'center';
+      c.fillStyle = `rgba(${r}, ${g}, ${b}, 0.88)`;
+      c.font = '600 24px "Plus Jakarta Sans", -apple-system, sans-serif';
+      c.fillText(`${formatHeaderDate()}   ·   LIGHT № ${lightNumber(name, mood)}`, W / 2, 235);
+
+      // Hairline border frame
+      c.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      c.lineWidth = 2;
+      c.strokeRect(56, 56, W - 112, H - 112);
+
+      // Quote in warm editorial serif
+      const quoteStr = reason ? `“${reason}”` : `“${UNSPOKEN_TEXT}”`;
+      c.fillStyle = '#f6f2ea';
+      c.font = 'italic 500 66px "Cormorant Garamond", Georgia, serif';
+      const lines = wrapCanvasLines(c, quoteStr, W - 210);
+      let textY = 1045;
+      const lineHeight = 84;
+      for (const ln of lines) {
+        c.fillText(ln, W / 2, textY);
+        textY += lineHeight;
+      }
+
+      // Signature & mood note
+      c.fillStyle = `rgba(${r}, ${g}, ${b}, 0.95)`;
+      c.font = '500 34px "Plus Jakarta Sans", -apple-system, sans-serif';
+      c.fillText(`— ${name}`, W / 2, textY + 46);
+
+      c.fillStyle = 'rgba(245, 242, 235, 0.52)';
+      c.font = '400 25px "Plus Jakarta Sans", -apple-system, sans-serif';
+      c.fillText(cfg.cardNote, W / 2, textY + 96);
+
+      // Footer
+      c.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      c.beginPath();
+      c.moveTo(W / 2 - 120, 1690);
+      c.lineTo(W / 2 + 120, 1690);
+      c.stroke();
+
+      c.fillStyle = 'rgba(245, 242, 235, 0.85)';
+      c.font = '500 28px "Cormorant Garamond", Georgia, serif';
+      c.fillText('Keep a light on', W / 2, 1752);
+
+      c.fillStyle = 'rgba(245, 242, 235, 0.44)';
+      c.font = '400 22px "Plus Jakarta Sans", -apple-system, sans-serif';
+      const footerLabel = CONFIG.MAKER_HANDLE !== '@yourhandle'
+        ? `${CONFIG.MAKER_HANDLE} · leave your star`
+        : window.location.host || 'a sky of this year’s good things';
+      c.fillText(footerLabel, W / 2, 1796);
+
+      state.lastCardDataUrl = off.toDataURL('image/png');
+      $('card-preview-img').src = state.lastCardDataUrl;
+      $('modal-card').classList.add('open');
+    }
+
+    function downloadLastCard() {
+      if (!state.lastCardDataUrl) return;
+      const a = document.createElement('a');
+      a.href = state.lastCardDataUrl;
+      a.download = `keep-a-light-on-${(state.visitor.name || 'star').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Saved Star Card PNG');
+    }
+
+    async function shareLastCard() {
+      if (!state.lastCardDataUrl) return;
+      try {
+        const res = await fetch(state.lastCardDataUrl);
+        const blob = await res.blob();
+        const file = new File([blob], 'keep-a-light-on.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Keep a light on',
+            text: 'My star from this year ✨'
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+      downloadLastCard();
+    }
+
+    /* =========================================================================
+       EVENT WIRING
+       ========================================================================= */
+    function initInviteFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('l');
+      const invite = decodeSharePayload(token);
+      if (!invite) return;
+
+      state.invite = invite;
+      document.body.setAttribute('data-mood', invite.mood);
+
+      $('arrive-overline').textContent = 'SOMEONE COULDN’T LET THE YEAR END QUIETLY';
+      $('arrive-title').innerHTML = '';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'italic-em';
+      nameSpan.textContent = invite.name;
+      $('arrive-title').appendChild(nameSpan);
+      $('arrive-title').appendChild(document.createTextNode(' left this star burning for you.'));
+
+      $('arrive-sub').textContent = 'Read what they wanted you to keep—then hang your own star right next to theirs.';
+      $('invite-box').style.display = 'block';
+      $('invite-quote').textContent = invite.reason ? `“${invite.reason}”` : `“${UNSPOKEN_TEXT}”`;
+      $('invite-meta').textContent = `${MOODS[invite.mood].label} · tethered to your sky`;
+      $('btn-start').textContent = 'Light mine beside theirs ✨';
+    }
+
+    function wireEvents() {
+      $('sound-toggle').addEventListener('click', () => soundEngine.toggle());
+
+      $('btn-start').addEventListener('click', () => {
+        soundEngine.chime(0.6, state.invite ? state.invite.mood : 'neutral');
+        setView('name');
+        setTimeout(() => $('input-name').focus(), 220);
+      });
+
+      $('btn-peek-sky').addEventListener('click', () => {
+        soundEngine.chime(0.45, 'neutral');
+        setView('sky');
+        if (state.skyNodes.length) {
+          focusCameraOnNode(state.skyNodes[0], false);
+        }
+      });
+
+      // Step 1: Name
+      const inputName = $('input-name');
+      const btnNameNext = $('btn-name-next');
+      inputName.addEventListener('input', () => {
+        const clean = trimToChars(inputName.value, 24);
+        if (clean !== inputName.value) inputName.value = clean;
+        btnNameNext.disabled = clean.trim().length === 0;
+      });
+
+      inputName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !btnNameNext.disabled) {
+          e.preventDefault();
+          btnNameNext.click();
+        }
+      });
+
+      btnNameNext.addEventListener('click', () => {
+        state.visitor.name = trimToChars(inputName.value.trim(), 24);
+        if (!state.visitor.name) return;
+        $('mood-greeting').innerHTML = '';
+        $('mood-greeting').appendChild(document.createTextNode('Tell me truthfully, '));
+        const sp = document.createElement('span');
+        sp.className = 'italic-em';
+        sp.textContent = state.visitor.name;
+        $('mood-greeting').appendChild(sp);
+        $('mood-greeting').appendChild(document.createTextNode('—how did this year treat you?'));
+        soundEngine.chime(0.55, state.visitor.mood || 'neutral');
+        setView('mood');
+      });
+
+      $('btn-name-back').addEventListener('click', () => setView('arrive'));
+
+      // Step 2: Mood
+      document.querySelectorAll('.mood-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const choice = card.dataset.choice;
+          applyMood(choice);
+          soundEngine.chime(choice === 'great' ? 0.78 : choice === 'okay' ? 0.52 : 0.28, choice);
+        });
+      });
+
+      $('btn-mood-next').addEventListener('click', () => {
+        if (!state.visitor.mood) return;
+        setView('reason');
+        setTimeout(() => $('input-reason').focus(), 220);
+      });
+
+      $('btn-mood-back').addEventListener('click', () => setView('name'));
+
+      // Step 3: Reason
+      const inputReason = $('input-reason');
+      inputReason.addEventListener('input', () => {
+        const clean = trimToChars(inputReason.value, 60);
+        if (clean !== inputReason.value) inputReason.value = clean;
+        updateReasonValidation();
+      });
+
+      inputReason.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!$('btn-reason-next').disabled) $('btn-reason-next').click();
+        }
+      });
+
+      $('btn-reason-next').addEventListener('click', () => {
+        const val = trimToChars(inputReason.value.trim(), 60);
+        if (!val) return;
+        state.visitor.reason = val;
+        soundEngine.chime(0.7, state.visitor.mood);
+        setView('preview');
+      });
+
+      $('btn-rough-skip').addEventListener('click', () => {
+        state.visitor.reason = null;
+        inputReason.value = '';
+        updateReasonValidation();
+        soundEngine.chime(0.25, 'rough');
+        setView('preview');
+      });
+
+      $('btn-reason-back').addEventListener('click', () => setView('mood'));
+
+      // Step 4: Preview & Choose
+      $('btn-edit-words').addEventListener('click', () => {
+        if (state.visitor.published) {
+          showToast('Your published star is already in the sky ✨');
+          return;
+        }
+        setView('reason');
+      });
+
+      async function handlePublish() {
+        if (state.visitor.published) return;
+        const pubBtn = $('btn-publish');
+        const skyBtn = $('btn-sky-action');
+        pubBtn.disabled = true;
+        pubBtn.textContent = 'Lighting in the sky…';
+        skyBtn.disabled = true;
+
+        try {
+          const inserted = await publishStarToDb({
+            name: state.visitor.name,
+            reason: state.visitor.reason,
+            mood: state.visitor.mood
+          });
+          state.visitor.published = true;
+          state.visitor.publishedId = inserted ? inserted.id : null;
+          if (inserted && inserted.id) {
+            state.myStarIds.add(inserted.id);
+            localStorage.setItem('kal_my_stars', JSON.stringify([...state.myStarIds].slice(-20)));
+          }
+
+          rebuildSkyNodes();
+          updateSkyCounter();
+          setView('sky');
+
+          const myNode = state.skyNodes.find(n => n.isMine) || state.skyNodes[0];
+          if (myNode) {
+            skyCam.ripple = {
+              x: myNode.vx,
+              y: myNode.vy,
+              born: performance.now(),
+              rgb: MOODS[state.visitor.mood].rgb
+            };
+            focusCameraOnNode(myNode, true);
+          }
+          soundEngine.chime(0.85, state.visitor.mood);
+          showToast('Your light is now in the sky ✨');
+        } catch (err) {
+          console.error(err);
+          pubBtn.disabled = false;
+          pubBtn.textContent = 'Hang it in the sky ✨';
+          showToast('Couldn’t reach the sky right now — try again');
+        } finally {
+          skyBtn.disabled = false;
+          updateSkyControls();
+        }
+      }
+
+      $('btn-publish').addEventListener('click', handlePublish);
+
+      $('btn-explore-only').addEventListener('click', () => {
+        setView('sky');
+        if (state.skyNodes.length) {
+          focusCameraOnNode(state.skyNodes[0], false);
+        }
+      });
+
+      $('btn-pass-preview').addEventListener('click', passLightOn);
+      $('btn-card-preview').addEventListener('click', openStarCardModal);
+
+      // Step 5: Public Sky HUD
+      $('top-back-btn').addEventListener('click', () => {
+        if (state.visitor.name && state.visitor.mood) {
+          setView('preview');
+        } else {
+          setView('arrive');
+        }
+      });
+
+      $('btn-drift').addEventListener('click', () => {
+        if (!state.skyNodes.length) return;
+        let pool = state.skyNodes.filter(n => !state.visitedIds.has(n.star.id) && n !== state.selectedNode);
+        if (!pool.length) {
+          state.visitedIds.clear();
+          pool = state.skyNodes.filter(n => n !== state.selectedNode);
+        }
+        const pick = pool[Math.floor(Math.random() * pool.length)] || state.skyNodes[0];
+        soundEngine.chime(Math.random(), pick.star.mood);
+        focusCameraOnNode(pick, true);
+      });
+
+      $('btn-sky-action').addEventListener('click', () => {
+        if (!state.visitor.name || !state.visitor.mood) {
+          setView('name');
+          setTimeout(() => $('input-name').focus(), 200);
+        } else if (!state.visitor.published) {
+          handlePublish();
+        } else {
+          passLightOn();
+        }
+      });
+
+      $('btn-sky-card').addEventListener('click', openStarCardModal);
+      $('whisper-close').addEventListener('click', closeWhisperSheet);
+      $('btn-send-spark').addEventListener('click', () => {
+        if (state.selectedNode) launchSparkToNode(state.selectedNode);
+      });
+
+      setInterval(() => {
+        if (state.view === 'sky') updateMidnightWhisper();
+      }, 30000);
+
+      // Modals
+      $('btn-card-share').addEventListener('click', shareLastCard);
+      $('btn-card-download').addEventListener('click', downloadLastCard);
+      $('btn-card-close').addEventListener('click', () => $('modal-card').classList.remove('open'));
+      $('modal-card').addEventListener('click', (e) => {
+        if (e.target === $('modal-card')) $('modal-card').classList.remove('open');
+      });
+
+      $('btn-maker-info').addEventListener('click', () => $('modal-privacy').classList.add('open'));
+      $('btn-privacy-close').addEventListener('click', () => $('modal-privacy').classList.remove('open'));
+      $('modal-privacy').addEventListener('click', (e) => {
+        if (e.target === $('modal-privacy')) $('modal-privacy').classList.remove('open');
+      });
+    }
+
+    /* =========================================================================
+       BOOT
+       ========================================================================= */
+    function initMakerLabels() {
+      const handle = CONFIG.MAKER_HANDLE || '@yourhandle';
+      $('maker-handle-label').textContent = handle;
+      const contactBtn = $('btn-contact-maker');
+      contactBtn.textContent = `Message ${handle}`;
+      contactBtn.href = CONFIG.MAKER_CONTACT_URL || 'https://instagram.com/';
+    }
+
+    initMakerLabels();
+    initInviteFromUrl();
+    initDust();
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    wireEvents();
+    loadPublicStars();
+    requestAnimationFrame(renderFrame);
+  </script>
+</body>
+
+</html>
